@@ -237,6 +237,52 @@ Content-Type: application/json
 }
 ```
 
+### List All Employees
+
+**Request:**
+```http
+GET http://localhost:8080/api/employees
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "status": "OK",
+  "message": "Employees retrieved successfully",
+  "data": [
+    {
+      "employeeCode": 1,
+      "fullName": "John Doe",
+      "department": "IT",
+      "manager": "JOHN_DOVE",
+      "joiningDate": "2024-01-15T09:00:00",
+      "email": "john.doe@example.com",
+      "phoneNumber": "+1234567890"
+    },
+    {
+      "employeeCode": 2,
+      "fullName": "Jane Smith",
+      "department": "HR",
+      "manager": "JANE_SMITH",
+      "joiningDate": "2024-02-20T10:00:00",
+      "email": "jane.smith@example.com",
+      "phoneNumber": "+1987654321"
+    },
+    {
+      "employeeCode": 3,
+      "fullName": "Alice Johnson",
+      "department": "MARKETING",
+      "manager": "ALICE_JOHNSON",
+      "joiningDate": "2024-03-10T11:00:00",
+      "email": "alice.johnson@example.com",
+      "phoneNumber": "+1555555555"
+    }
+  ],
+  "timestamp": "2024-01-15T10:30:00"
+}
+```
+
 ### Get Employee by ID
 
 **Request:**

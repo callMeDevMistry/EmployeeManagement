@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/employees")
+@RequestMapping("/api/employee")
 @RequiredArgsConstructor
 public class EmployeeController {
 
@@ -28,26 +28,26 @@ public class EmployeeController {
     public ResponseEntity<ApiResponse<EmployeeDTO>> createEmployee(@Valid @RequestBody EmployeeDTO employeeDTO) {
         EmployeeDTO createdEmployee = employeeService.createEmployee(employeeDTO);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Employee created successfully", createdEmployee));
+                .body(ApiResponse.success(HttpStatus.CREATED, "Employee created successfully", createdEmployee));
     }
 
     @PostMapping("/registration/bulk")
     public ResponseEntity<ApiResponse<List<EmployeeDTO>>> createEmployeesBulk(@Valid @RequestBody List<EmployeeDTO> employeeDTOs) {
         List<EmployeeDTO> createdEmployees = employeeService.createEmployeesBulk(employeeDTOs);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Employees created successfully", createdEmployees));
+                .body(ApiResponse.success(HttpStatus.CREATED, "Employees created successfully", createdEmployees));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<EmployeeDTO>> getEmployeeById(@PathVariable Long id) {
         EmployeeDTO employee = employeeService.getEmployeeById(id);
-        return ResponseEntity.ok(ApiResponse.success("Employee retrieved successfully", employee));
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employee retrieved successfully", employee));
     }
 
     @GetMapping("/email/{email}")
     public ResponseEntity<ApiResponse<EmployeeDTO>> getEmployeeByEmail(@PathVariable String email) {
         EmployeeDTO employee = employeeService.getEmployeeByEmail(email);
-        return ResponseEntity.ok(ApiResponse.success("Employee retrieved successfully", employee));
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employee retrieved successfully", employee));
     }
 
     @GetMapping()
@@ -74,7 +74,7 @@ public class EmployeeController {
             employees = employeeService.getAllEmployees(pageable);
         }
 
-        return ResponseEntity.ok(ApiResponse.success("Employees retrieved successfully", employees));
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employees retrieved successfully", employees));
     }
 
     @PutMapping("/{id}")
@@ -82,12 +82,12 @@ public class EmployeeController {
             @PathVariable Long id,
             @Valid @RequestBody EmployeeDTO employeeDTO) {
         EmployeeDTO updatedEmployee = employeeService.updateEmployee(id, employeeDTO);
-        return ResponseEntity.ok(ApiResponse.success("Employee updated successfully", updatedEmployee));
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employee updated successfully", updatedEmployee));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
-        return ResponseEntity.ok(ApiResponse.success("Employee deleted successfully"));
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employee deleted successfully"));
     }
 }
