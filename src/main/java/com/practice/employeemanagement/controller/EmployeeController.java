@@ -53,18 +53,13 @@ public class EmployeeController {
         return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employee retrieved successfully", employee));
     }
 
-    @GetMapping
-    public ResponseEntity<ApiResponse<List<EmployeeDTO>>> getAllEmployees() {
-        List<EmployeeDTO> employees = employeeService.getAllEmployees();
-        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employees retrieved successfully", employees));
-    }
-
-    @GetMapping("/paged")
+    @GetMapping()
     public ResponseEntity<ApiResponse<Page<EmployeeDTO>>> getPagedEmployees(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "fullName") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir) throws InvalidSortFieldException {
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(required = false) String name) throws InvalidSortFieldException {
 
         List<String> allowedSortFields = Arrays.asList("fullName", "department", "manager", "joiningDate");
 
@@ -75,22 +70,12 @@ public class EmployeeController {
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<EmployeeDTO> employees = employeeService.getAllEmployees(pageable);
-        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employees retrieved successfully", employees));
-    }
-
-    @GetMapping("/search")
-    public ResponseEntity<ApiResponse<Page<EmployeeDTO>>> searchEmployeesByName(
-            @RequestParam String name,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "fullName") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir) {
-
-        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        Page<EmployeeDTO> employees = employeeService.searchEmployeesByName(name, pageable);
+        Page<EmployeeDTO> employees;
+        if (name != null && !name.trim().isEmpty()) {
+            employees = employeeService.searchEmployeesByName(name, pageable);
+        } else {
+            employees = employeeService.getAllEmployees(pageable);
+        }
         return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employees retrieved successfully", employees));
     }
 

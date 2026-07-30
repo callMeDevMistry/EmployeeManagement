@@ -153,14 +153,6 @@ Content-Type: application/json
 
 [
   {
-    "fullName": "John Doe",
-    "department": "IT",
-    "manager": "JOHN_DOVE",
-    "joiningDate": "2024-01-15T09:00:00",
-    "email": "john.doe@example.com",
-    "phoneNumber": "+1234567890"
-  },
-  {
     "fullName": "Jane Smith",
     "department": "HR",
     "manager": "JANE_SMITH",
