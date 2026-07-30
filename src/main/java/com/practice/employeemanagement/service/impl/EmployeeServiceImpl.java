@@ -64,6 +64,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public Page<EmployeeDTO> searchEmployeesByName(String name, Pageable pageable) {
+        Page<Employee> employees = employeeRepository.findByFullNameContainingIgnoreCase(name, pageable);
+        return employees.map(EmployeeMapper::toDTO);
+    }
+
+    @Override
     public EmployeeDTO updateEmployee(Long id, EmployeeDTO employeeDTO) {
         Employee existingEmployee = employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));

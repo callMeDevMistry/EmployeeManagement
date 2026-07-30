@@ -19,6 +19,8 @@ public interface EmployeeService {
 
     Page<EmployeeDTO> getAllEmployees(Pageable pageable);
 
+    Page<EmployeeDTO> searchEmployeesByName(String name, Pageable pageable);
+
     EmployeeDTO updateEmployee(Long id, EmployeeDTO employeeDTO);
 
     void deleteEmployee(Long id);

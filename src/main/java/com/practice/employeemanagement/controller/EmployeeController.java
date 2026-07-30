@@ -1,5 +1,6 @@
 package com.practice.employeemanagement.controller;
 
+import com.practice.employeemanagement.Exception.InvalidSortFieldException;
 import com.practice.employeemanagement.dto.EmployeeDTO;
 import com.practice.employeemanagement.service.EmployeeService;
 import com.practice.employeemanagement.utility.ApiResponse;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -41,22 +43,30 @@ public class EmployeeController {
         return ResponseEntity.ok(ApiResponse.success("Employee retrieved successfully", employee));
     }
 
-    @GetMapping
-    public ResponseEntity<ApiResponse<List<EmployeeDTO>>> getAllEmployees() {
-        List<EmployeeDTO> employees = employeeService.getAllEmployees();
-        return ResponseEntity.ok(ApiResponse.success("Employees retrieved successfully", employees));
-    }
-
-    @GetMapping("/paged")
+    @GetMapping()
     public ResponseEntity<ApiResponse<Page<EmployeeDTO>>> getAllEmployeesPaged(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "fullName") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir) {
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(required = false) String name) throws InvalidSortFieldException {
+
+        List<String> allowedSortFields = Arrays.asList("fullName", "department", "manager", "joiningDate");
+        
+        if (!allowedSortFields.contains(sortBy)) {
+            throw new InvalidSortFieldException("Invalid sort field: " + sortBy + ". Allowed fields are: fullName, department, manager, joiningDate");
+        }
 
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<EmployeeDTO> employees = employeeService.getAllEmployees(pageable);
+        Page<EmployeeDTO> employees;
+        
+        if (name != null && !name.isEmpty()) {
+            employees = employeeService.searchEmployeesByName(name, pageable);
+        } else {
+            employees = employeeService.getAllEmployees(pageable);
+        }
+        
         return ResponseEntity.ok(ApiResponse.success("Employees retrieved successfully", employees));
     }
 

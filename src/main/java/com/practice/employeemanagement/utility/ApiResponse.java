@@ -18,6 +18,7 @@ public class ApiResponse<T> {
     private boolean success;
     private String message;
     private T data;
+    private LocalDateTime time;
 
     @Builder.Default
     private LocalDateTime timestamp = LocalDateTime.now();
@@ -27,6 +28,7 @@ public class ApiResponse<T> {
                 .success(true)
                 .message(message)
                 .data(data)
+                .time(LocalDateTime.now())
                 .build();
     }
 
@@ -34,12 +36,15 @@ public class ApiResponse<T> {
         return ApiResponse.<T>builder()
                 .success(true)
                 .message(message)
+                .time(LocalDateTime.now())
                 .build();
     }
 
     public static <T> ApiResponse<T> error(String message) {
         return ApiResponse.<T>builder()
                 .success(false)
+                .message(message)
+                .time(LocalDateTime.now())
                 .message(message)
                 .build();
     }
@@ -49,6 +54,7 @@ public class ApiResponse<T> {
                 .success(false)
                 .message(message)
                 .data(data)
+                .time(LocalDateTime.now())
                 .build();
     }
-}
+}

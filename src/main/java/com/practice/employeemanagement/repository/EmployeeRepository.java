@@ -15,5 +15,6 @@ import java.util.Optional;
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     Optional<Employee> findByEmail(String email);
     Optional<Employee> findByPhoneNumber(String phoneNumber);
+    Page<Employee> findByFullNameContainingIgnoreCase(String fullName, Pageable pageable);
 }
 
