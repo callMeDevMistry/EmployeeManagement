@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,6 +34,15 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee employee = EmployeeMapper.toEntity(employeeDTO);
         Employee savedEmployee = employeeRepository.save(employee);
         return EmployeeMapper.toDTO(savedEmployee);
+    }
+
+    @Override
+    public List<EmployeeDTO> createEmployeesBulk(List<EmployeeDTO> employeeDTOs) {
+        List<EmployeeDTO> response = new ArrayList<>();
+        for(EmployeeDTO employeeDTO : employeeDTOs) {
+            response.add(createEmployee(employeeDTO));
+        }
+        return response;
     }
 
     @Override
@@ -110,3 +120,4 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepository.findByPhoneNumber(phoneNumber).isPresent();
     }
 }
+

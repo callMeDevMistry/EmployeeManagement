@@ -2,6 +2,7 @@ package com.practice.employeemanagement.service;
 
 import com.practice.employeemanagement.dto.EmployeeDTO;
 import com.practice.employeemanagement.model.Employee;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -28,4 +29,6 @@ public interface EmployeeService {
     boolean existsByEmail(String email);
 
     boolean existsByPhoneNumber(String phoneNumber);
+
+    List<EmployeeDTO> createEmployeesBulk(@Valid List<EmployeeDTO> employeeDTOs);
 }

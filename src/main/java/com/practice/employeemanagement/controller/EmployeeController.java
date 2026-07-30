@@ -31,6 +31,13 @@ public class EmployeeController {
                 .body(ApiResponse.success("Employee created successfully", createdEmployee));
     }
 
+    @PostMapping("/registration/bulk")
+    public ResponseEntity<ApiResponse<List<EmployeeDTO>>> createEmployeesBulk(@Valid @RequestBody List<EmployeeDTO> employeeDTOs) {
+        List<EmployeeDTO> createdEmployees = employeeService.createEmployeesBulk(employeeDTOs);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Employees created successfully", createdEmployees));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<EmployeeDTO>> getEmployeeById(@PathVariable Long id) {
         EmployeeDTO employee = employeeService.getEmployeeById(id);
@@ -52,7 +59,7 @@ public class EmployeeController {
             @RequestParam(required = false) String name) throws InvalidSortFieldException {
 
         List<String> allowedSortFields = Arrays.asList("fullName", "department", "manager", "joiningDate");
-        
+
         if (!allowedSortFields.contains(sortBy)) {
             throw new InvalidSortFieldException("Invalid sort field: " + sortBy + ". Allowed fields are: fullName, department, manager, joiningDate");
         }
@@ -60,13 +67,13 @@ public class EmployeeController {
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<EmployeeDTO> employees;
-        
+
         if (name != null && !name.isEmpty()) {
             employees = employeeService.searchEmployeesByName(name, pageable);
         } else {
             employees = employeeService.getAllEmployees(pageable);
         }
-        
+
         return ResponseEntity.ok(ApiResponse.success("Employees retrieved successfully", employees));
     }
 
