@@ -6,6 +6,7 @@ import com.practice.employeemanagement.Exception.PhoneNumberAlreadyExistsExcepti
 import com.practice.employeemanagement.dto.EmployeeDTO;
 import com.practice.employeemanagement.service.EmployeeService;
 import com.practice.employeemanagement.utility.ApiResponse;
+import com.practice.employeemanagement.utility.PageResponseDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -54,7 +55,7 @@ public class EmployeeController {
     }
 
     @GetMapping()
-    public ResponseEntity<ApiResponse<Page<EmployeeDTO>>> getPagedEmployees(
+    public ResponseEntity<ApiResponse<PageResponseDto<EmployeeDTO>>> getPagedEmployees(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "fullName") String sortBy,
@@ -70,13 +71,15 @@ public class EmployeeController {
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<EmployeeDTO> employees;
+        Page<EmployeeDTO> employeesPage;
         if (name != null && !name.trim().isEmpty()) {
-            employees = employeeService.searchEmployeesByName(name, pageable);
+            employeesPage = employeeService.searchEmployeesByName(name, pageable);
         } else {
-            employees = employeeService.getAllEmployees(pageable);
+            employeesPage = employeeService.getAllEmployees(pageable);
         }
-        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employees retrieved successfully", employees));
+
+        PageResponseDto<EmployeeDTO> responseDto = PageResponseDto.fromPage(employeesPage);
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employees retrieved successfully", responseDto));
     }
 
     @PutMapping("/{id}")

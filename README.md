@@ -93,17 +93,15 @@ http://localhost:8080/api/employees
 
 ### Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/registration` | Create a new employee |
-| POST | `/bulk` | Create multiple employees (bulk insert with validation) |
-| GET | `/{id}` | Get employee by ID |
-| GET | `/email/{email}` | Get employee by email |
-| GET | `/` | Get all employees |
-| GET | `/paged` | Get paginated employees |
-| GET | `/search` | Search employees by name |
-| PUT | `/{id}` | Update employee by ID |
-| DELETE | `/{id}` | Delete employee by ID |
+| Method | Endpoint | Description                                                                 |
+|--------|----------|-----------------------------------------------------------------------------|
+| POST | `/registration` | Create a new employee                                                       |
+| POST | `/bulk` | Create multiple employees (bulk insert with validation)                     |
+| GET | `/{id}` | Get employee by ID                                                          |
+| GET | `/email/{email}` | Get employee by email                                                       |
+| GET | `/` | Get paginated employees/ Search By name and get the Paginated Employee List |
+| PUT | `/{id}` | Update employee by ID                                                       |
+| DELETE | `/{id}` | Delete employee by ID                                                       |
 
 ---
 
