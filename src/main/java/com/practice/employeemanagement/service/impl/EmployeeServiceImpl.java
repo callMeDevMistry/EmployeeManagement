@@ -7,7 +7,6 @@ import com.practice.employeemanagement.mapper.EmployeeMapper;
 import com.practice.employeemanagement.model.Employee;
 import com.practice.employeemanagement.repository.EmployeeRepository;
 import com.practice.employeemanagement.service.EmployeeService;
-import com.practice.employeemanagement.utility.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,7 +25,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
 
     @Override
-    public ApiResponse<EmployeeDTO> createEmployee(EmployeeDTO employeeDTO) throws EmailAlreadyExistsException, PhoneNumberAlreadyExistsException {
+    public EmployeeDTO createEmployee(EmployeeDTO employeeDTO) throws EmailAlreadyExistsException, PhoneNumberAlreadyExistsException {
         if (existsByEmail(employeeDTO.getEmail())) {
             throw new EmailAlreadyExistsException("Employee with email " + employeeDTO.getEmail() + " already exists");
         }
@@ -36,43 +35,35 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         Employee employee = EmployeeMapper.toEntity(employeeDTO);
         Employee savedEmployee = employeeRepository.save(employee);
-        return ApiResponse.success("Employee created successfully", EmployeeMapper.toDTO(savedEmployee));
+        return EmployeeMapper.toDTO(savedEmployee);
     }
 
     @Override
-    public ApiResponse<List<EmployeeDTO>> createEmployees(List<EmployeeDTO> employeeDTOs) {
+    public List<EmployeeDTO> createEmployees(List<EmployeeDTO> employeeDTOs) {
         List<EmployeeDTO> createdEmployees = new ArrayList<>();
-        List<String> errors = new ArrayList<>();
 
         // Track emails and phone numbers within the batch to prevent duplicates within the batch
         List<String> batchEmails = new ArrayList<>();
         List<String> batchPhoneNumbers = new ArrayList<>();
 
-        for (int i = 0; i < employeeDTOs.size(); i++) {
-            EmployeeDTO employeeDTO = employeeDTOs.get(i);
-            int index = i + 1;
-
+        for (EmployeeDTO employeeDTO : employeeDTOs) {
             // Validate email uniqueness within batch
             if (batchEmails.contains(employeeDTO.getEmail())) {
-                errors.add("Employee at index " + index + ": Duplicate email in batch - " + employeeDTO.getEmail());
                 continue;
             }
 
             // Validate phone number uniqueness within batch
             if (batchPhoneNumbers.contains(employeeDTO.getPhoneNumber())) {
-                errors.add("Employee at index " + index + ": Duplicate phone number in batch - " + employeeDTO.getPhoneNumber());
                 continue;
             }
 
             // Validate email uniqueness in database
             if (existsByEmail(employeeDTO.getEmail())) {
-                errors.add("Employee at index " + index + ": Email already exists in database - " + employeeDTO.getEmail());
                 continue;
             }
 
             // Validate phone number uniqueness in database
             if (existsByPhoneNumber(employeeDTO.getPhoneNumber())) {
-                errors.add("Employee at index " + index + ": Phone number already exists in database - " + employeeDTO.getPhoneNumber());
                 continue;
             }
 
@@ -86,34 +77,29 @@ public class EmployeeServiceImpl implements EmployeeService {
             createdEmployees.add(EmployeeMapper.toDTO(savedEmployee));
         }
 
-        if (!errors.isEmpty()) {
-            return ApiResponse.error("Some employees could not be created: " + String.join("; ", errors), createdEmployees);
-        }
-
-        return ApiResponse.success("All " + createdEmployees.size() + " employees created successfully", createdEmployees);
+        return createdEmployees;
     }
 
     @Override
-    public ApiResponse<EmployeeDTO> getEmployeeById(Long id) {
+    public EmployeeDTO getEmployeeById(Long id) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
-        return ApiResponse.success("Employee retrieved successfully", EmployeeMapper.toDTO(employee));
+        return EmployeeMapper.toDTO(employee);
     }
 
     @Override
-    public ApiResponse<EmployeeDTO> getEmployeeByEmail(String email) {
+    public EmployeeDTO getEmployeeByEmail(String email) {
         Employee employee = employeeRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Employee not found with email: " + email));
-        return ApiResponse.success("Employee retrieved successfully", EmployeeMapper.toDTO(employee));
+        return EmployeeMapper.toDTO(employee);
     }
 
     @Override
-    public ApiResponse<List<EmployeeDTO>> getAllEmployees() {
+    public List<EmployeeDTO> getAllEmployees() {
         List<Employee> employees = employeeRepository.findAll();
-        List<EmployeeDTO> employeeDTOs = employees.stream()
+        return employees.stream()
                 .map(EmployeeMapper::toDTO)
                 .collect(Collectors.toList());
-        return ApiResponse.success("Employees retrieved successfully", employeeDTOs);
     }
 
     @Override
@@ -129,7 +115,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public ApiResponse<EmployeeDTO> updateEmployee(Long id, EmployeeDTO employeeDTO) throws EmailAlreadyExistsException, PhoneNumberAlreadyExistsException {
+    public EmployeeDTO updateEmployee(Long id, EmployeeDTO employeeDTO) throws EmailAlreadyExistsException, PhoneNumberAlreadyExistsException {
         Employee existingEmployee = employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
 
@@ -148,16 +134,15 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setPhoneNumber(employeeDTO.getPhoneNumber());
 
         Employee updatedEmployee = employeeRepository.save(existingEmployee);
-        return ApiResponse.success("Employee updated successfully", EmployeeMapper.toDTO(updatedEmployee));
+        return EmployeeMapper.toDTO(updatedEmployee);
     }
 
     @Override
-    public ApiResponse<Void> deleteEmployee(Long id) {
+    public void deleteEmployee(Long id) {
         if (!employeeRepository.existsById(id)) {
             throw new RuntimeException("Employee not found with id: " + id);
         }
         employeeRepository.deleteById(id);
-        return ApiResponse.success("Employee deleted successfully");
     }
 
     @Override
