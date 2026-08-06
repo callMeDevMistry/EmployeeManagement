@@ -90,6 +90,15 @@ public class EmployeeController {
         return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, "Employee updated successfully", updatedEmployee));
     }
 
+    @PatchMapping("/{id}/soft-delete")
+    public ResponseEntity<ApiResponse<EmployeeDTO>> softDeleteEmployee(@PathVariable Long id) {
+        EmployeeDTO softDeletedEmployee = employeeService.softDeleteEmployee(id);
+        String message = softDeletedEmployee.isSoftDeleted()
+                ? "Employee soft deleted successfully"
+                : "Soft delete attempt recorded. Employee will be soft deleted after 3 attempts";
+        return ResponseEntity.ok(ApiResponse.success(HttpStatus.OK, message, softDeletedEmployee));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);

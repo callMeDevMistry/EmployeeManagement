@@ -17,6 +17,9 @@ public class EmployeeMapper {
                 .joiningDate(employee.getJoiningDate())
                 .email(employee.getEmail())
                 .phoneNumber(employee.getPhoneNumber())
+                .softDeleted(employee.getSoftDeleted())
+                .softDeleteAttempts(employee.getSoftDeleteAttempts())
+                .softDeletedAt(employee.getSoftDeletedAt())
                 .build();
     }
 
@@ -32,6 +35,9 @@ public class EmployeeMapper {
                 .joiningDate(employeeDTO.getJoiningDate())
                 .email(employeeDTO.getEmail())
                 .phoneNumber(employeeDTO.getPhoneNumber())
+                .softDeleted(employeeDTO.isSoftDeleted())
+                .softDeleteAttempts(employeeDTO.getSoftDeleteAttempts() == null ? 0 : employeeDTO.getSoftDeleteAttempts())
+                .softDeletedAt(employeeDTO.getSoftDeletedAt())
                 .build();
     }
 }

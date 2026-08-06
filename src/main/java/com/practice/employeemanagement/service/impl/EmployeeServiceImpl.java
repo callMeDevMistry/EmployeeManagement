@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,6 +22,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional
 public class EmployeeServiceImpl implements EmployeeService {
+
+    private static final int REQUIRED_SOFT_DELETE_ATTEMPTS = 3;
 
     private final EmployeeRepository employeeRepository;
 
@@ -96,7 +99,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public List<EmployeeDTO> getAllEmployees() {
-        List<Employee> employees = employeeRepository.findAll();
+        List<Employee> employees = employeeRepository.findBySoftDeletedFalse();
         return employees.stream()
                 .map(EmployeeMapper::toDTO)
                 .collect(Collectors.toList());
@@ -104,13 +107,13 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public Page<EmployeeDTO> getAllEmployees(Pageable pageable) {
-        Page<Employee> employees = employeeRepository.findAll(pageable);
+        Page<Employee> employees = employeeRepository.findBySoftDeletedFalse(pageable);
         return employees.map(EmployeeMapper::toDTO);
     }
 
     @Override
     public Page<EmployeeDTO> searchEmployeesByName(String name, Pageable pageable) {
-        Page<Employee> employees = employeeRepository.findByFullNameContainingIgnoreCase(name, pageable);
+        Page<Employee> employees = employeeRepository.findByFullNameContainingIgnoreCaseAndSoftDeletedFalse(name, pageable);
         return employees.map(EmployeeMapper::toDTO);
     }
 
@@ -138,9 +141,33 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public EmployeeDTO softDeleteEmployee(Long id) {
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
+
+        if (Boolean.TRUE.equals(employee.getSoftDeleted())) {
+            return EmployeeMapper.toDTO(employee);
+        }
+
+        int attempts = employee.getSoftDeleteAttempts() == null ? 1 : employee.getSoftDeleteAttempts() + 1;
+        employee.setSoftDeleteAttempts(attempts);
+
+        if (attempts >= REQUIRED_SOFT_DELETE_ATTEMPTS) {
+            employee.setSoftDeleted(true);
+            employee.setSoftDeletedAt(LocalDateTime.now());
+        }
+
+        Employee savedEmployee = employeeRepository.save(employee);
+        return EmployeeMapper.toDTO(savedEmployee);
+    }
+
+    @Override
     public void deleteEmployee(Long id) {
-        if (!employeeRepository.existsById(id)) {
-            throw new RuntimeException("Employee not found with id: " + id);
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
+
+        if (!Boolean.TRUE.equals(employee.getSoftDeleted())) {
+            throw new IllegalStateException("Employee must be soft deleted before permanent deletion");
         }
         employeeRepository.deleteById(id);
     }

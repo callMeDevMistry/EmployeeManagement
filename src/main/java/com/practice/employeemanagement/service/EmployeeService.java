@@ -26,6 +26,8 @@ public interface EmployeeService {
 
     EmployeeDTO updateEmployee(Long id, EmployeeDTO employeeDTO) throws EmailAlreadyExistsException, PhoneNumberAlreadyExistsException;
 
+    EmployeeDTO softDeleteEmployee(Long id);
+
     void deleteEmployee(Long id);
 
     boolean existsByEmail(String email);

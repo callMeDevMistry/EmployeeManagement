@@ -101,7 +101,8 @@ http://localhost:8080/api/employees
 | GET | `/email/{email}` | Get employee by email                                                       |
 | GET | `/` | Get paginated employees/ Search By name and get the Paginated Employee List |
 | PUT | `/{id}` | Update employee by ID                                                       |
-| DELETE | `/{id}` | Delete employee by ID                                                       |
+| PATCH | `/{id}/soft-delete` | Increment soft-delete attempts and soft delete after 3 attempts            |
+| DELETE | `/{id}` | Permanently delete employee only after soft delete                         |
 
 ---
 
@@ -500,7 +501,35 @@ Content-Type: application/json
 }
 ```
 
-### Delete Employee
+### Soft Delete Employee
+
+**Request:**
+```http
+PATCH http://localhost:8080/api/employees/1/soft-delete
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Employee soft deleted successfully",
+  "data": {
+    "employeeCode": 1,
+    "fullName": "John Smith",
+    "department": "FINANCE",
+    "manager": "JANE_SMITH",
+    "joiningDate": "2024-01-15T09:00:00",
+    "email": "john.smith@example.com",
+    "phoneNumber": "+1234567890",
+    "softDeleted": true,
+    "softDeleteAttempts": 3,
+    "softDeletedAt": "2024-01-15T10:30:00"
+  },
+  "timestamp": "2024-01-15T10:30:00"
+}
+```
+
+### Permanent Delete Employee
 
 **Request:**
 ```http
@@ -529,6 +558,9 @@ DELETE http://localhost:8080/api/employees/1
 | joiningDate | LocalDateTime | Required |
 | email | String | Required, valid email format, unique |
 | phoneNumber | String | Required, valid phone format (10-15 digits), unique |
+| softDeleted | Boolean | Soft delete flag, defaults to `false` |
+| softDeleteAttempts | Integer | Tracks how many soft-delete attempts have been made |
+| softDeletedAt | LocalDateTime | Timestamp when the employee becomes soft deleted |
 
 ## Validation Rules
 
@@ -537,6 +569,8 @@ DELETE http://localhost:8080/api/employees/1
 - **Full Name**: Must be between 2 and 100 characters
 - **Department**: Must be one of: HR, FINANCE, IT, MARKETING, OPERATIONS
 - **Manager**: Must be one of: JOHN_DOVE, JANE_SMITH, ALICE_JOHNSON, BOB_WILLIAMS
+- **Soft Delete**: `PATCH /api/employees/{id}/soft-delete` records an attempt and marks the employee soft deleted on the 3rd request
+- **Permanent Delete**: `DELETE /api/employees/{id}` only works after the employee has been soft deleted
 
 ## Bulk Insert Validation
 

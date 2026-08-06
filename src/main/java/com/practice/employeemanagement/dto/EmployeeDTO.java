@@ -41,4 +41,10 @@ public class EmployeeDTO {
     @NotBlank(message = "Phone number is required")
     @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Phone number should be valid and contain 10-15 digits")
     private String phoneNumber;
+
+    private boolean softDeleted = false;
+
+    private Integer softDeleteAttempts;
+
+    private LocalDateTime softDeletedAt;
 }

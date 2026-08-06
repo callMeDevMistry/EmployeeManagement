@@ -55,6 +55,14 @@ public class Employee {
     @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Phone number should be valid and contain 10-15 digits")
     private String phoneNumber;
 
+    @Builder.Default
+    private Boolean softDeleted = false;
+
+    @Builder.Default
+    private Integer softDeleteAttempts = 0;
+
+    private LocalDateTime softDeletedAt;
+
     public enum Department {
         HR, FINANCE, IT, MARKETING, OPERATIONS
     }
@@ -63,4 +71,3 @@ public class Employee {
         JOHN_DOVE, JANE_SMITH, ALICE_JOHNSON, BOB_WILLIAMS
     }
 }
-
